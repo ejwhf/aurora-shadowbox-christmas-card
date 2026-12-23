@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1D3550">
+  <meta name="description" content="下拉复古黄铜铃铛灯绳，教堂、木屋、圣诞树与小鹿如立体书般逐一立起，极光孔雀青与星夜皇家紫切换专属祝福，把这盏冬夜童话灯箱送给特别喜欢的你。">
+  <meta property="og:title" content="且与冬雪，且祝岁安 · 极光纸雕灯箱">
+  <meta property="og:description" content="下拉黄铜铃铛，看立体纸雕逐一立起、驯鹿雪橇飞越满月。">
+  <meta property="og:image" content="./assets/base_teal.jpg">
+  <title>且与冬雪，且祝岁安 · 极光纸雕灯箱</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;500;600&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./assets/embedded_assets.js"></script>
+  <script src="./main.js" defer></script>
+</head>
+<body>
+  <div class="stage-backdrop">
+    <main id="card-stage" class="gear-0" data-gear="0" aria-label="且与冬雪，且祝岁安 · 极光立体纸雕灯箱圣诞电子贺卡">
+
+      <!-- Stationary Full-Scene Base Plate + Dynamic Aurora + Full Moon Bloom + C1-Continuous Flying Sleigh -->
+      <canvas id="sky-canvas" aria-hidden="true"></canvas>
+
+      <!-- Stationary Background Lights: Distant Village Windows, Winding River Shimmer, Lantern Post & Chimney Smoke -->
+      <canvas id="lights-canvas" aria-hidden="true"></canvas>
+
+      <!-- Natural 3D Pop-Up Book Stage: ONLY the 4 Hero Standees fold & pop upright along their base hinges! -->
+      <div id="popup-stage" aria-hidden="true">
+        <div class="standee" id="standee-chapel">
+          <img id="img-standee-chapel" src="./assets/standee_chapel.webp" alt="">
+          <canvas id="chapel-lights-canvas" class="standee-lights" aria-hidden="true"></canvas>
+        </div>
+        <div class="standee" id="standee-house">
+          <img id="img-standee-house" src="./assets/standee_house.webp" alt="">
+          <canvas id="house-lights-canvas" class="standee-lights" aria-hidden="true"></canvas>
+        </div>
+        <div class="standee" id="standee-tree">
+          <img id="img-standee-tree" src="./assets/standee_tree.webp" alt="">
+          <canvas id="tree-lights-canvas" class="standee-lights" aria-hidden="true"></canvas>
+        </div>
+        <div class="standee" id="standee-deer">
+          <img id="img-standee-deer" src="./assets/standee_deer.webp" alt="">
+        </div>
+      </div>
+
+      <!-- Luxury Velvet Outer Frames + Metallic Gold Foil Shimmer -->
+      <div id="outer-frame-layer" aria-hidden="true">
+        <img id="outer-dark-img" class="outer-img is-active" src="./assets/outer_frame_dark.webp" alt="">
+        <img id="outer-teal-img" class="outer-img" src="./assets/outer_frame_teal.webp" alt="">
+        <img id="outer-indigo-img" class="outer-img" src="./assets/outer_frame_indigo.webp" alt="">
+        <canvas id="foil-canvas" aria-hidden="true"></canvas>
+      </div>
+
+      <!-- Ambient Snow / Rising Tyndall Gold & Rose Stardust / Sleigh Star Shower / Touch Stardust Trail -->
+      <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+      <!-- Subtle cotton cardstock fiber grain -->
+      <div id="paper-grain" aria-hidden="true"></div>
+
+      <!-- Hidden clickable magic hotspots inside arch diorama -->
+      <div id="hotspots" aria-hidden="true">
+        <button id="hotspot-moon" class="hotspot" type="button" tabindex="-1" aria-label="轻点满月召唤圣诞雪橇"></button>
+        <button id="hotspot-village" class="hotspot" type="button" tabindex="-1" aria-label="轻点教堂与圣诞树敲响钟声"></button>
+      </div>
+
+      <!-- Typography Layer (strictly inside top 20% and bottom 19.8% velvet margins) -->
+      <div id="message-layer" aria-live="polite">
+        <header id="top-header">
+          <span class="en-eyebrow">MERRY CHRISTMAS · 2026</span>
+          <h1 id="top-art-title" class="top-art-title">且与冬雪，且祝岁安</h1>
+        </header>
+
+        <!-- Dynamic Scene-Synced Bottom Blessing Card -->
+        <section id="primary-greeting" aria-label="圣诞祝福语">
+          <div class="greeting-card">
+            <div class="greeting-text-col" id="greeting-text-col">
+              <p id="msg-body" class="msg-body">雪落下来的时候，&#10;世界很安静，我很想你。</p>
+              <p id="msg-from" class="msg-from">—— 阿树</p>
+            </div>
+            <img id="img-teal-seal" class="teal-seal" src="./assets/teal_seal.png" alt="孔雀松青烫金雪花封章">
+          </div>
+        </section>
+      </div>
+
+      <!-- Physical 2D Spring-Damper Brass Bell & Silk Tassel Pull Cord -->
+      <div id="cord-zone">
+        <svg id="cord-svg" viewBox="0 0 116 520" preserveAspectRatio="none" aria-hidden="true">
+          <path id="cord-shadow-path" d="M 92 0 Q 92 140 92 270" fill="none"/>
+          <path id="cord-line-path" d="M 88 0 Q 88 140 88 270" fill="none"/>
+        </svg>
+
+        <button id="cord-bead" type="button" aria-label="向下拉动黄铜铃铛灯绳切换立体书光影">
+          <img id="img-brass-tassel" src="./assets/brass_tassel.png" alt="" draggable="false">
+        </button>
+
+        <div id="pull-hint" aria-hidden="true">
+          <span class="pull-hint-text">下拉黄铜铃铛<br>点亮极光灯箱</span>
+          <span class="pull-hint-arrow">↓</span>
+        </div>
+      </div>
+
+      <!-- Top & Bottom Interactive Controls (top-left gear badge removed) -->
+      <div id="ui-layer">
+        <div class="top-tools">
+          <button id="btn-audio" class="icon-pill" type="button" aria-label="开启或静音圣诞八音盒" aria-pressed="true" title="冬夜八音盒">
+            <svg class="icon-muted" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+              <line x1="22" y1="9" x2="16" y2="15"/>
+              <line x1="16" y1="9" x2="22" y2="15"/>
+            </svg>
+            <svg class="icon-playing" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+          </button>
+          <button id="btn-customize" class="icon-pill" type="button" aria-label="定制贺卡祝福语" title="定制祝福">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+            </svg>
+          </button>
+        </div>
+
+        <nav id="action-dock" aria-label="灯箱互动操作">
+          <button id="btn-pull-step" class="dock-btn dock-btn-warm" type="button">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="2" x2="12" y2="14"/>
+              <circle cx="12" cy="17.5" r="3.4"/>
+            </svg>
+            <span id="btn-pull-label">拉绳点亮</span>
+          </button>
+          <button id="btn-sleigh" class="dock-btn" type="button">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.8 4.8L18.5 9.5l-4.7 1.7L12 16l-1.8-4.8L5.5 9.5l4.7-1.7L12 3z"/>
+              <path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7L19 16z"/>
+            </svg>
+            <span>召唤雪橇</span>
+          </button>
+          <button id="btn-save" class="dock-btn" type="button">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>保存明信片</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Customizer Bottom Sheet -->
+      <div id="custom-backdrop" class="sheet-backdrop" hidden></div>
+      <aside id="custom-drawer" class="bottom-sheet" aria-label="定制极光灯箱祝福语" aria-hidden="true">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-head">
+          <h2>定制送给 TA 的极光灯箱</h2>
+          <button id="btn-close-drawer" class="sheet-close" type="button" aria-label="关闭定制面板">×</button>
+        </div>
+
+        <div class="preset-row" role="group" aria-label="祝福语受众预设">
+          <button class="preset-chip active" type="button" data-preset="crush">致喜欢的人</button>
+          <button class="preset-chip" type="button" data-preset="lover">致恋人</button>
+          <button class="preset-chip" type="button" data-preset="friend">致挚友</button>
+          <button class="preset-chip" type="button" data-preset="elder">敬长辈/家人</button>
+        </div>
+
+        <form id="custom-form" class="sheet-form">
+          <label class="field">
+            <span>顶部艺术字</span>
+            <input id="input-title" type="text" maxlength="20" placeholder="例如：且与冬雪，且祝岁安">
+          </label>
+          <label class="field">
+            <span>极光孔雀青 · 祝福语</span>
+            <textarea id="input-msg1" rows="2" maxlength="72" placeholder="雪落下来的时候，世界很安静，我很想你。"></textarea>
+          </label>
+          <label class="field">
+            <span>星夜皇家紫 · 祝福语</span>
+            <textarea id="input-msg2" rows="2" maxlength="72" placeholder="圣诞快乐！愿以后的每一个冬天，都有我们。"></textarea>
+          </label>
+          <label class="field">
+            <span>落款署名</span>
+            <input id="input-from" type="text" maxlength="24" placeholder="例如：阿树">
+          </label>
+
+          <div class="sheet-actions">
+            <button id="btn-apply" class="btn-primary" type="submit">应用到灯箱</button>
+            <button id="btn-copy-link" class="btn-secondary" type="button">复制专属分享链接</button>
+          </div>
+        </form>
+      </aside>
+
+      <!-- Postcard Export Modal -->
+      <div id="export-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="保存极光纸雕明信片" hidden>
+        <div class="modal-card">
+          <div class="modal-head">
+            <h3>极光纸雕灯箱纪念明信片</h3>
+            <button id="btn-close-export" class="sheet-close" type="button" aria-label="关闭预览">×</button>
+          </div>
+          <div class="export-frame">
+            <img id="export-preview" alt="生成的极光纸雕灯箱圣诞明信片预览">
+          </div>
+          <p class="export-tip">手机端可长按图片保存，或点击下方按钮下载高清 PNG</p>
+          <a id="btn-download-img" class="btn-primary btn-download" download="aurora-popup-christmas-card.png">下载高清明信片</a>
+        </div>
+      </div>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+</body>
+</html>

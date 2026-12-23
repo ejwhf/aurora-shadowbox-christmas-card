@@ -1,0 +1,673 @@
+:root {
+  --bg-dark: #15253A;
+  --bg-teal: #235750;
+  --bg-indigo: #33275B;
+  --gold-foil: #F7DFA3;
+  --gold-warm: #FFD97D;
+  --rose-pink: #F38BA8;
+  --ivory: #FAF3E5;
+  --font-serif: "Noto Serif SC", "Songti SC", "STSong", serif;
+  --font-en: "Cormorant Garamond", Georgia, serif;
+  --font-art: "ZCOOL XiaoWei", "STKaiti", "KaiTi", "Noto Serif SC", serif;
+  --font-calli: "Ma Shan Zheng", "STKaiti", "KaiTi", serif;
+
+  /* Smooth parallax (-1..+1) driven by main.js */
+  --px: 0;
+  --py: 0;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-dark);
+  font-family: var(--font-serif);
+  color: var(--ivory);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage-backdrop {
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 42%, rgba(44, 78, 114, 0.52), rgba(14, 24, 38, 0.98) 78%);
+  transition: background 1.0s ease;
+}
+
+body:has(#card-stage.gear-1) .stage-backdrop {
+  background: radial-gradient(circle at 50% 42%, rgba(62, 134, 120, 0.50), rgba(16, 42, 38, 0.98) 78%);
+}
+
+body:has(#card-stage.gear-2) .stage-backdrop {
+  background: radial-gradient(circle at 50% 42%, rgba(114, 78, 156, 0.52), rgba(24, 18, 46, 0.98) 78%);
+}
+
+#card-stage {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  max-width: 480px;
+  overflow: hidden;
+  background: #1B334E;
+  touch-action: none;
+  box-shadow: 0 26px 80px rgba(0, 0, 0, 0.65);
+  transition: background 0.9s ease;
+}
+
+#card-stage.gear-1 { background: #235952; }
+#card-stage.gear-2 { background: #34285D; }
+
+@media (min-width: 500px) {
+  #card-stage {
+    height: min(93dvh, 870px);
+    width: auto;
+    aspect-ratio: 9 / 16;
+    border-radius: 30px;
+    border: 1px solid rgba(247, 223, 163, 0.30);
+  }
+}
+
+/* Stationary full-scene base plate + dynamic aurora + full moon bloom + flying sleigh */
+#sky-canvas {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  z-index: 1;
+  transform: translate3d(calc(var(--px) * 4px), calc(var(--py) * 3px), 0);
+  will-change: transform;
+}
+
+/* Stationary background lights (below hero standees, sharing #sky-canvas parallax!) */
+#lights-canvas {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  z-index: 1;
+  pointer-events: none;
+  transform: translate3d(calc(var(--px) * 4px), calc(var(--py) * 3px), 0);
+  will-change: transform;
+}
+
+/* Natural 3D Pop-Up Book Stage: ONLY the 4 Hero Standees rise along their bottom base hinges! */
+#popup-stage {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  z-index: 2;
+  perspective: 960px;
+  perspective-origin: 50% 60%;
+  pointer-events: none;
+}
+
+.standee {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform, filter, opacity;
+}
+
+.standee img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.standee-lights {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Exact per-standee bottom crease hinge aligned to each object's snow footprint */
+#standee-chapel { transform-origin: 33.0% 63.4%; }
+#standee-house { transform-origin: 72.0% 68.2%; }
+#standee-tree { transform-origin: 56.0% 67.4%; }
+#standee-deer { transform-origin: 38.0% 71.5%; }
+
+/* Luxury Velvet Outer Frames + Foil Shimmer */
+#outer-frame-layer {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  z-index: 4;
+  pointer-events: none;
+  transform: translate3d(calc(var(--px) * 10px), calc(var(--py) * 8px), 0);
+  will-change: transform;
+}
+
+.outer-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.72s ease;
+  filter: drop-shadow(calc(var(--px) * -5px) 8px 18px rgba(8, 14, 24, 0.44));
+}
+
+.outer-img.is-active {
+  opacity: 1;
+}
+
+#foil-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+/* FX Canvas: snow / rising gold & rose stardust / star shower / touch stardust trail */
+#fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Tactile cotton cardstock grain */
+#paper-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-repeat: repeat;
+  background-size: 160px 160px;
+}
+
+/* Hidden magic hotspots inside arch diorama */
+#hotspots {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+}
+
+.hotspot {
+  position: absolute;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  border-radius: 50%;
+  outline: none;
+}
+
+#hotspot-moon { left: 22%; top: 28%; width: 54%; height: 19%; }
+#hotspot-village { left: 21%; top: 48%; width: 57%; height: 21%; border-radius: 28px; }
+
+/* Typography strictly inside top 20% & bottom 19.8% velvet margins */
+#message-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+}
+
+#top-header {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 46px);
+  left: 50%;
+  width: 88%;
+  max-width: 360px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  text-align: center;
+}
+
+.en-eyebrow {
+  font-family: var(--font-en);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  color: rgba(247, 223, 163, 0.78);
+  text-shadow: 0 1px 8px rgba(8, 16, 28, 0.42);
+  white-space: nowrap;
+  transition: color 0.7s ease;
+}
+
+#card-stage.gear-2 .en-eyebrow {
+  color: rgba(248, 220, 228, 0.84);
+}
+
+.top-art-title {
+  font-family: var(--font-calli);
+  font-weight: 400;
+  font-size: clamp(23px, 6.4vw, 28px);
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: rgba(242, 234, 212, 0.88);
+  text-shadow: 0 2px 12px rgba(8, 16, 30, 0.55);
+  transition: color 0.75s ease, text-shadow 0.75s ease;
+}
+
+#card-stage.gear-1 .top-art-title {
+  color: #FFF0C8;
+  text-shadow:
+    0 2px 12px rgba(14, 42, 38, 0.52),
+    0 0 18px rgba(255, 217, 125, 0.42),
+    0 0 32px rgba(91, 240, 219, 0.18);
+}
+
+#card-stage.gear-2 .top-art-title {
+  color: #FFF2F4;
+  text-shadow:
+    0 2px 12px rgba(34, 18, 62, 0.58),
+    0 0 18px rgba(243, 139, 168, 0.46),
+    0 0 32px rgba(255, 212, 121, 0.22);
+}
+
+/* Bottom frosted velvet blessing card strictly below box groove */
+#primary-greeting {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 64px);
+  width: 90%;
+  max-width: 376px;
+  transform: translateX(-50%) translateY(10px);
+  opacity: 0;
+  transition:
+    opacity 0.82s cubic-bezier(0.22, 1, 0.36, 1) 0.24s,
+    transform 0.82s cubic-bezier(0.22, 1, 0.36, 1) 0.24s;
+}
+
+#card-stage.gear-1 #primary-greeting,
+#card-stage.gear-2 #primary-greeting {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.greeting-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 12px 8px 15px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(32, 82, 74, 0.90), rgba(22, 58, 53, 0.94));
+  border: 1px solid rgba(247, 223, 163, 0.50);
+  box-shadow:
+    0 8px 22px rgba(8, 22, 20, 0.36),
+    inset 0 1px 0 rgba(255, 244, 204, 0.24);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: background 0.8s ease, border-color 0.8s ease;
+}
+
+#card-stage.gear-2 .greeting-card {
+  background: linear-gradient(145deg, rgba(64, 48, 112, 0.90), rgba(44, 32, 80, 0.94));
+  border-color: rgba(248, 220, 182, 0.50);
+}
+
+.greeting-text-col {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  transition: opacity 0.34s ease, transform 0.34s ease;
+}
+
+.greeting-text-col.is-swapping {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.msg-body {
+  font-family: var(--font-art);
+  font-size: clamp(13.5px, 3.6vw, 14.5px);
+  font-weight: 400;
+  line-height: 1.48;
+  letter-spacing: 0.055em;
+  color: #FCF6EA;
+  white-space: pre-line;
+  text-shadow: 0 1px 8px rgba(8, 18, 22, 0.32);
+}
+
+.msg-from {
+  margin-top: 4px;
+  font-family: var(--font-art);
+  font-size: 12.5px;
+  letter-spacing: 0.12em;
+  color: rgba(247, 223, 163, 0.90);
+  text-align: right;
+}
+
+.teal-seal {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.36));
+}
+
+/* Physical Brass Bell & Silk Tassel Pull Cord */
+#cord-zone {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 116px;
+  height: 76%;
+  z-index: 9;
+  pointer-events: none;
+}
+
+#cord-zone::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 83px;
+  width: 10px;
+  height: 6px;
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(180deg, #8C662C, #F7DFA3);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.42);
+}
+
+#cord-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#cord-shadow-path { stroke: rgba(0, 0, 0, 0.36); stroke-width: 2.6; stroke-linecap: round; }
+#cord-line-path { stroke: #EBD094; stroke-width: 2.1; stroke-linecap: round; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.32)); }
+
+#cord-bead {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 58px;
+  height: 98px;
+  margin-left: -29px;
+  margin-top: -8px;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2px;
+  will-change: transform;
+  outline: none;
+}
+
+#cord-bead:active { cursor: grabbing; }
+
+#img-brass-tassel {
+  width: 38px;
+  height: auto;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.52));
+  transition: filter 0.3s ease, transform 0.14s ease;
+}
+
+#cord-bead.is-armed #img-brass-tassel {
+  transform: scale(1.07);
+  filter: drop-shadow(0 0 14px rgba(255, 217, 125, 0.9)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.44));
+}
+
+#pull-hint {
+  position: absolute;
+  right: 52px;
+  top: 250px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(24, 48, 72, 0.86);
+  border: 1px solid rgba(247, 223, 163, 0.46);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+  color: #FAF3E5;
+  white-space: nowrap;
+  opacity: 1;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  animation: hintBob 2.4s ease-in-out infinite;
+}
+
+#pull-hint.is-hidden { opacity: 0; transform: translateX(8px) scale(0.95); pointer-events: none; }
+.pull-hint-text { font-size: 11px; line-height: 1.32; letter-spacing: 0.06em; text-align: right; }
+.pull-hint-arrow { font-size: 15px; color: var(--gold-warm); font-weight: 700; }
+
+@keyframes hintBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
+/* Top & Bottom Controls */
+#ui-layer { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+
+.top-tools {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  right: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  pointer-events: auto;
+}
+
+.icon-pill {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(247, 223, 163, 0.40);
+  background: rgba(24, 48, 72, 0.76);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #FAF3E5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.6s ease, border-color 0.3s ease;
+}
+
+#card-stage.gear-1 .icon-pill { background: rgba(30, 82, 74, 0.82); }
+#card-stage.gear-2 .icon-pill { background: rgba(64, 46, 108, 0.82); }
+.icon-pill:active { transform: scale(0.92); }
+#btn-audio .icon-playing { display: none; }
+#btn-audio[aria-pressed="true"] { border-color: rgba(255, 217, 125, 0.86); color: var(--gold-warm); }
+#btn-audio[aria-pressed="true"] .icon-muted { display: none; }
+#btn-audio[aria-pressed="true"] .icon-playing { display: block; }
+
+#action-dock {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+  transform: translateX(-50%);
+  width: calc(100% - 26px);
+  max-width: 382px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(20, 40, 62, 0.84);
+  border: 1px solid rgba(247, 223, 163, 0.38);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  pointer-events: auto;
+  transition: background 0.7s ease, border-color 0.7s ease;
+}
+
+#card-stage.gear-1 #action-dock { background: rgba(24, 68, 61, 0.88); border-color: rgba(247, 223, 163, 0.44); }
+#card-stage.gear-2 #action-dock { background: rgba(52, 38, 92, 0.88); border-color: rgba(248, 220, 182, 0.44); }
+
+.dock-btn {
+  flex: 1;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(252, 246, 234, 0.94);
+  font-family: var(--font-serif);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, transform 0.14s ease;
+}
+
+.dock-btn:hover { background: rgba(255, 244, 204, 0.14); }
+.dock-btn:active { transform: scale(0.95); }
+
+.dock-btn-warm {
+  background: rgba(244, 172, 68, 0.26);
+  border-color: rgba(255, 217, 125, 0.52);
+  color: #FFF0CC;
+}
+
+/* Customizer Bottom Sheet */
+.sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(8, 16, 24, 0.58);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.bottom-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 21;
+  padding: 10px 18px calc(env(safe-area-inset-bottom, 0px) + 18px);
+  border-radius: 22px 22px 0 0;
+  background: #1C4440;
+  color: var(--ivory);
+  border-top: 1px solid rgba(247, 223, 163, 0.46);
+  box-shadow: 0 -16px 46px rgba(0, 0, 0, 0.54);
+  transform: translateY(104%);
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bottom-sheet.is-open { transform: translateY(0); }
+.sheet-handle { width: 38px; height: 4px; border-radius: 999px; background: rgba(247, 223, 163, 0.35); margin: 2px auto 10px; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.sheet-head h2 { font-size: 15px; font-weight: 600; letter-spacing: 0.06em; color: var(--gold-foil); }
+.sheet-close { width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(247, 223, 163, 0.38); background: rgba(255, 255, 255, 0.08); color: var(--ivory); font-size: 17px; line-height: 1; cursor: pointer; }
+.preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.preset-chip { padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(247, 223, 163, 0.36); background: rgba(255, 255, 255, 0.06); color: #F5E5BD; font-family: var(--font-serif); font-size: 11.5px; cursor: pointer; }
+.preset-chip.active { background: linear-gradient(135deg, #F4C46B, #D68A2E); border-color: #FFE49E; color: #1E1206; font-weight: 600; }
+.sheet-form { display: flex; flex-direction: column; gap: 8px; }
+.field { display: flex; flex-direction: column; gap: 3px; }
+.field span { font-size: 11px; color: rgba(247, 223, 163, 0.9); }
+.field input, .field textarea { width: 100%; padding: 7px 10px; border-radius: 10px; border: 1px solid rgba(247, 223, 163, 0.34); background: rgba(14, 34, 32, 0.68); color: var(--ivory); font-family: var(--font-serif); font-size: 12.5px; outline: none; resize: none; }
+.field input:focus, .field textarea:focus { border-color: var(--gold-warm); }
+.sheet-actions { display: flex; gap: 8px; margin-top: 4px; }
+.btn-primary, .btn-secondary { flex: 1; height: 38px; border-radius: 999px; font-family: var(--font-serif); font-size: 12.5px; font-weight: 600; letter-spacing: 0.05em; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; }
+.btn-primary { border: 0; background: linear-gradient(135deg, #F6CB77, #D98E32); color: #1D1206; box-shadow: 0 6px 16px rgba(217, 142, 50, 0.36); }
+.btn-secondary { border: 1px solid rgba(247, 223, 163, 0.44); background: rgba(255, 255, 255, 0.08); color: var(--gold-foil); }
+
+/* Postcard Export Modal */
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  background: rgba(10, 20, 24, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.modal-overlay[hidden] { display: none !important; }
+.modal-card { width: 100%; max-width: 332px; padding: 14px 16px 16px; border-radius: 20px; background: #1D4A44; color: var(--ivory); border: 1px solid rgba(247, 223, 163, 0.48); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.56); display: flex; flex-direction: column; align-items: center; }
+.modal-head { width: 100%; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.modal-head h3 { font-size: 14.5px; font-weight: 600; letter-spacing: 0.06em; color: var(--gold-foil); }
+.export-frame { width: 72%; aspect-ratio: 9 / 16; border-radius: 12px; overflow: hidden; border: 1px solid rgba(247, 223, 163, 0.4); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42); background: #1B334E; }
+#export-preview { width: 100%; height: 100%; object-fit: cover; display: block; }
+.export-tip { margin: 9px 0 10px; font-size: 11px; color: rgba(247, 223, 163, 0.9); text-align: center; }
+.btn-download { width: 100%; flex: none; }
+
+/* Toast cleanly nestled inside upper arch crown clear of top artistic title */
+.toast {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 146px);
+  left: 50%;
+  transform: translate(-50%, -6px);
+  z-index: 30;
+  width: max-content;
+  max-width: calc(100% - 48px);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(22, 54, 50, 0.92);
+  border: 1px solid rgba(247, 223, 163, 0.50);
+  color: #FAF3E5;
+  font-size: 11.5px;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+.toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* Exact 9:16 compact viewport framing (e.g. 390x693 promo recording & shorter phones) */
+@media (max-height: 740px) {
+  #primary-greeting {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 56px);
+  }
+  .greeting-card {
+    padding: 7px 11px 6px 13px;
+    gap: 10px;
+  }
+  .msg-body {
+    font-size: 13px;
+    line-height: 1.42;
+  }
+  .msg-from {
+    margin-top: 2px;
+    font-size: 11.5px;
+  }
+  .teal-seal {
+    width: 40px;
+    height: 40px;
+  }
+  .toast {
+    top: calc(env(safe-area-inset-top, 0px) + 102px);
+  }
+}
